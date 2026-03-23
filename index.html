@@ -3,25 +3,380 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>你好，世界</title>
+    <title>任务管理器</title>
     <style>
-        body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
+        * {
             margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
             font-family: "Microsoft YaHei", "SimHei", sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
         }
         h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2rem;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 0.9rem;
+        }
+        .input-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        #taskInput {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        #taskInput:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
-            font-size: 4rem;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .stat-label {
+            font-size: 0.85rem;
+            color: #666;
+        }
+        .task-list {
+            list-style: none;
+        }
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        .task-item:hover {
+            background: #e9ecef;
+        }
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+            color: #999;
+        }
+        .checkbox {
+            width: 22px;
+            height: 22px;
+            margin-right: 12px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+        .task-text {
+            flex: 1;
+            font-size: 1rem;
+            color: #333;
+        }
+        .task-input-edit {
+            flex: 1;
+            padding: 8px 12px;
+            border: 2px solid #667eea;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        .task-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .btn-small {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+        }
+        .btn-edit {
+            background: #ffc107;
+            color: #333;
+        }
+        .btn-edit:hover {
+            background: #ffb300;
+        }
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+        .btn-delete:hover {
+            background: #c82333;
+        }
+        .btn-save {
+            background: #28a745;
+            color: white;
+        }
+        .btn-save:hover {
+            background: #218838;
+        }
+        .btn-cancel {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-cancel:hover {
+            background: #5a6268;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
         }
     </style>
 </head>
 <body>
-    <h1>你好，世界</h1>
+    <div class="container">
+        <h1>📝 任务管理器</h1>
+        <p class="subtitle">你好，世界 — 纯前端增删改查演示</p>
+        
+        <div class="input-section">
+            <input type="text" id="taskInput" placeholder="输入新任务..." maxlength="100">
+            <button class="btn btn-primary" onclick="addTask()">添加</button>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number" id="totalCount">0</div>
+                <div class="stat-label">总任务</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="completedCount">0</div>
+                <div class="stat-label">已完成</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="pendingCount">0</div>
+                <div class="stat-label">待完成</div>
+            </div>
+        </div>
+
+        <ul class="task-list" id="taskList">
+            <!-- 任务列表将在这里渲染 -->
+        </ul>
+    </div>
+
+    <script>
+        // 演示数据
+        let tasks = [
+            { id: 1, text: '学习 HTML5', completed: true },
+            { id: 2, text: '掌握 CSS3 样式', completed: true },
+            { id: 3, text: '学习 JavaScript', completed: false },
+            { id: 4, text: '练习前端增删改查', completed: false }
+        ];
+        let nextId = 5;
+        let editingId = null;
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            renderTasks();
+            updateStats();
+            
+            // 回车键添加任务
+            document.getElementById('taskInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addTask();
+                }
+            });
+        });
+
+        // 渲染任务列表
+        function renderTasks() {
+            const taskList = document.getElementById('taskList');
+            
+            if (tasks.length === 0) {
+                taskList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>暂无任务，添加一个吧！</p>
+                    </div>
+                `;
+                return;
+            }
+
+            taskList.innerHTML = tasks.map(task => {
+                if (editingId === task.id) {
+                    return `
+                        <li class="task-item">
+                            <input type="text" class="task-input-edit" id="editInput-${task.id}" 
+                                   value="${escapeHtml(task.text)}" maxlength="100">
+                            <div class="task-actions">
+                                <button class="btn-small btn-save" onclick="saveTask(${task.id})">保存</button>
+                                <button class="btn-small btn-cancel" onclick="cancelEdit()">取消</button>
+                            </div>
+                        </li>
+                    `;
+                }
+                
+                return `
+                    <li class="task-item ${task.completed ? 'completed' : ''}">
+                        <input type="checkbox" class="checkbox" 
+                               ${task.completed ? 'checked' : ''} 
+                               onchange="toggleTask(${task.id})">
+                        <span class="task-text">${escapeHtml(task.text)}</span>
+                        <div class="task-actions">
+                            <button class="btn-small btn-edit" onclick="startEdit(${task.id})">编辑</button>
+                            <button class="btn-small btn-delete" onclick="deleteTask(${task.id})">删除</button>
+                        </div>
+                    </li>
+                `;
+            }).join('');
+        }
+
+        // 更新统计
+        function updateStats() {
+            const total = tasks.length;
+            const completed = tasks.filter(t => t.completed).length;
+            const pending = total - completed;
+            
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('completedCount').textContent = completed;
+            document.getElementById('pendingCount').textContent = pending;
+        }
+
+        // 添加任务 (Create)
+        function addTask() {
+            const input = document.getElementById('taskInput');
+            const text = input.value.trim();
+            
+            if (!text) {
+                alert('请输入任务内容！');
+                return;
+            }
+            
+            tasks.push({
+                id: nextId++,
+                text: text,
+                completed: false
+            });
+            
+            input.value = '';
+            renderTasks();
+            updateStats();
+        }
+
+        // 开始编辑
+        function startEdit(id) {
+            editingId = id;
+            renderTasks();
+            
+            // 自动聚焦输入框
+            const editInput = document.getElementById(`editInput-${id}`);
+            if (editInput) {
+                editInput.focus();
+                editInput.select();
+                
+                // 回车保存
+                editInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        saveTask(id);
+                    }
+                });
+            }
+        }
+
+        // 保存任务 (Update)
+        function saveTask(id) {
+            const editInput = document.getElementById(`editInput-${id}`);
+            const newText = editInput.value.trim();
+            
+            if (!newText) {
+                alert('任务内容不能为空！');
+                return;
+            }
+            
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.text = newText;
+            }
+            
+            editingId = null;
+            renderTasks();
+        }
+
+        // 取消编辑
+        function cancelEdit() {
+            editingId = null;
+            renderTasks();
+        }
+
+        // 切换完成状态 (Update)
+        function toggleTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                renderTasks();
+                updateStats();
+            }
+        }
+
+        // 删除任务 (Delete)
+        function deleteTask(id) {
+            if (confirm('确定要删除这个任务吗？')) {
+                tasks = tasks.filter(t => t.id !== id);
+                renderTasks();
+                updateStats();
+            }
+        }
+
+        // HTML 转义，防止 XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
 </body>
 </html>
